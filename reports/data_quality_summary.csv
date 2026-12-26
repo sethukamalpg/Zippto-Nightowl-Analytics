@@ -1,0 +1,17 @@
+issue,affected,cause,decision_and_validation,impact,raw_rows,final_orders
+UTC rows,102224,legacy_pos uses Z,Convert once to IST and verify app is local,Wrong night share and rider cost,340249,316981
+City changes,102359,Aliases and case,Use store city and check customer and rider,Split rankings,340249,316981
+Missing customer and assignment,917,Test IDs,Verify all flagged as tests,Lost or multiplied orders,340249,316981
+Store or rider mismatches,0,Dimension mismatch check,Reject missing or inconsistent keys,Wrong city costs,340249,316981
+Customer city conflicts,0,Dimension mismatch check,Reject conflicting cities,Misattributed sales,340249,316981
+Optional promo blanks,280899,No code supplied,Keep blanks and use recorded discount,Understated volume,340249,316981
+Missing delivery time,18921,Cancelled or refund event,Require times on deliveries only,Biased on-time rate,340249,316981
+Negative GMV,10128,Raw refund events,Check sign against status,Double counted refunds,340249,316981
+Exact repeats,1133,Identical rows,Count within duplicate total,Inflated sales,340249,316981
+Other repeats,2569,Different representation,Compare all normalized event fields,Inflated sales,340249,316981
+Duplicate rows removed,3702,Repeated IDs,Reject any conflicting ID,Inflated orders,340249,316981
+Raw tests,917,Test traffic,Count before deduplication,Inflated traffic,340249,316981
+Unique tests removed,900,Test traffic,Exclude flagged events,Invalid demand,340249,316981
+Cancelled removed,8661,No delivery,Exclude,Overstated revenue,340249,316981
+Refund rows folded in,10005,Separate negative events,Strip final -R and sum by original ID,Incorrect net GMV,340249,316981
+Unmatched or excess refunds,0,Link and amount checks passed,Reject on failure and reconcile sum,Lost refunds,340249,316981
