@@ -1,0 +1,29 @@
+Q,question,answer,SQL
+01,Clean deliveries over all 16 weeks,316981,SELECT count(*) AS delivered FROM deliveries;
+02,Ranked net GMV in INR,"Bengaluru, 32123771.74 | Mumbai, 29164027.49 | Gurugram, 17017372.66 | Hyderabad, 16815852.52","SELECT city, sum(gmv-refund) AS net_gmv
+FROM orders GROUP BY city ORDER BY net_gmv DESC;"
+03,Night share of deliveries,16.8904,"SELECT round(100*avg((band='Night')::INT),4) AS night_pct FROM orders;"
+04,Gross average order value in INR,"Night, 475.08 | Day, 575.3","SELECT band, round(avg(gmv),2) AS aov
+FROM orders GROUP BY band ORDER BY band DESC;"
+05,On-time delivery rate,"Night, 80.3122 | Day, 66.584","SELECT band, round(100*avg(on_time),4) AS on_time_pct
+FROM orders GROUP BY band ORDER BY band DESC;"
+06,Contribution per delivery including empty nights,"Night, -21.52 | Day, 97.17","SELECT band, round(sum(cm)/count(order_id),2) AS cm_per_order
+FROM ledger GROUP BY band ORDER BY band DESC;"
+07,Lowest night contribution per delivery,"Hyderabad, -52.14","SELECT city, round(sum(cm)/count(order_id),2) AS night_cm
+FROM ledger WHERE band='Night' GROUP BY city
+ORDER BY sum(cm)/count(order_id) LIMIT 1;"
+08,Repeat rate among night buyers,85.7159,"WITH buyers AS (SELECT customer_id, count(*) AS n FROM orders
+ WHERE band='Night' GROUP BY customer_id)
+SELECT round(100*avg((n>=2)::INT),4) AS repeat_pct FROM buyers;"
+09,Refunded share of gross GMV,"Night, 2.7188 | Day, 1.8104","SELECT band, round(100*sum(refund)/sum(gmv),4) AS refund_pct
+FROM orders GROUP BY band ORDER BY band DESC;"
+10,Excess rows across all raw event IDs,3702,SELECT count(*)-count(DISTINCT order_id) AS duplicates FROM raw;
+11,Raw UTC timestamps,102224,"SELECT count(*) AS utc_rows FROM raw WHERE ends_with(created_at,'Z');"
+12,Night orders per assigned user and relative lift,"0.746706, 0.650129, 14.855","WITH rates AS (SELECT experiment_group AS arm,
+ count(o.order_id)::DOUBLE/count(DISTINCT a.customer_id) AS rate
+ FROM arms a LEFT JOIN orders o ON a.customer_id=o.customer_id
+ AND o.band='Night' GROUP BY experiment_group)
+SELECT round(f.rate,6) AS free, round(c.rate,6) AS control,
+ round(100*(f.rate/c.rate-1),4) AS lift_pct
+FROM rates f, rates c
+WHERE f.arm='free_delivery' AND c.arm='control';"
