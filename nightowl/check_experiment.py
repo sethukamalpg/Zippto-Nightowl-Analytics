@@ -1,8 +1,9 @@
 """Re-run the independent M4 code and compare the trial results, not just Q12."""
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import math
-import re
-import subprocess
+import runpy
 import sys
 import pandas as pd
 
@@ -13,11 +14,13 @@ if not review.exists():
 source = Path(sys.argv[1]) if len(sys.argv)>1 else ROOT.parent/'data'/'raw'
 if len(sys.argv)==1 and not (source/'orders.csv').exists():
     source=ROOT/'data'
-out = subprocess.run([sys.executable,'-X','utf8',str(review),str(source)],
-                     capture_output=True,text=True,encoding='utf-8')
-if out.returncode:
-    raise SystemExit(out.stderr)
-lines = out.stdout.splitlines()
+# Load only the repository's review script. Pass the dataset as a Path to its
+# function so the independent CLI never parses the dataset as an option.
+review_main = runpy.run_path(str(review))['main']
+with StringIO() as output, redirect_stdout(output):
+    review_main(source)
+    report = output.getvalue()
+lines = report.splitlines()
 effects = pd.read_csv(ROOT/'results'/'effects.csv').set_index('metric')
 weekly = pd.read_csv(ROOT/'results'/'weekly.csv')
 def compare(label, row, factor=1):
@@ -45,6 +48,6 @@ for k,row in weekly.iterrows():
 gap=weekly['diff'].iloc[4:].mean()-weekly['diff'].iloc[:4].mean()
 assert abs(gap-effects.loc['Late minus early','diff'])<1e-8
 lift=effects.loc['Order lift (%)']
-assert f"Relative lift {lift['diff']:.4f}% (95% CI {lift.low:.2f}% to {lift.high:.2f}%)." in out.stdout
-assert 'Nonempty store-nights 896, empty 0' in out.stdout
+assert f"Relative lift {lift['diff']:.4f}% (95% CI {lift.low:.2f}% to {lift.high:.2f}%)." in report
+assert 'Nonempty store-nights 896, empty 0' in report
 print('M4 cross-check passed for 9 metrics, 8 weeks, relative lift and its confidence interval.')

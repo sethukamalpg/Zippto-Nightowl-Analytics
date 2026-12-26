@@ -26,7 +26,8 @@ p['night']=p.time.dt.hour.between(0,3)
 p['net']=p.gmv-p.refund
 np.testing.assert_allclose(p.groupby('city').net.sum().sort_values(ascending=False),
  [32123771.74,29164027.49,17017372.66,16815852.52],rtol=0,atol=.005)
-assert round(100*p.night.mean(),4)==16.8904
+# Compare at half a unit of the published precision, without relative slack.
+np.testing.assert_allclose(100*p.night.mean(), 16.8904, rtol=0, atol=0.00005)
 cfg=json.loads((raw/'cost_sheet.json').read_text())
 bill=read('stores').night_enabled.sum()*56*cfg['night_store_cost_per_store_per_night_inr']
 p['var']=cfg['gross_margin_on_goods']*(p.gmv-p.discount)+p.delivery_fee-7-p.time.dt.hour.map(
@@ -39,13 +40,16 @@ for is_night,expected in [(True,[475.08,80.3122,-21.52,2.7188]),(False,[575.30,6
 n=p[p.night]
 cities=n.groupby('city')['var']
 worst=(cities.sum()-bill/4)/cities.size()
-assert worst.idxmin()=='Hyderabad' and round(worst.min(),2)==-52.14
+assert worst.idxmin()=='Hyderabad'
+np.testing.assert_allclose(worst.min(), -52.14, rtol=0, atol=0.005)
 freq=n.customer_id.value_counts()
-assert round(100*(freq>=2).mean(),4)==85.7159
+np.testing.assert_allclose(100*(freq>=2).mean(), 85.7159, rtol=0, atol=0.00005)
 arms=read('experiment_assignment')
 rates=arms.customer_id.map(freq).fillna(0).groupby(arms.experiment_group).mean()
-assert round(rates.free_delivery,6)==.746706 and round(rates.control,6)==.650129
-assert round(100*(rates.free_delivery/rates.control-1),4)==14.855
+np.testing.assert_allclose([rates.free_delivery, rates.control],
+                           [.746706, .650129], rtol=0, atol=0.0000005)
+np.testing.assert_allclose(100*(rates.free_delivery/rates.control-1),
+                           14.855, rtol=0, atol=0.00005)
 
 # Match every city, time band, week and arm slice to an independent pandas grouping.
 from itertools import product
