@@ -2,7 +2,13 @@
 
 **Pause expansion and end the blanket delivery-fee waiver.** Across eight weeks, 29,343 night deliveries generated a ₹631,513 contribution loss. Bengaluru was closest to break-even. Test paid service there and check whether reducing overnight coverage elsewhere can save real shift costs.
 
-[Report and one-page CFO memo](Zippto-Night-Owl.pdf) · [Answer table with SQL](results/answers.csv) · [Cleaning SQL](sql/clean.sql) · [Business queries](sql/answers.sql)
+[Live Streamlit dashboard](https://zippto-nightowl-sethukamal.streamlit.app/) · [Report and one-page CFO memo](Zippto-Night-Owl.pdf) · [Answer table with SQL](results/answers.csv) · [Cleaning SQL](sql/clean.sql) · [Business queries](sql/answers.sql)
+
+## What to check
+
+1. In **Performance** choose Night, then Hyderabad. Confirm 5,061 orders and a ₹52.14 loss per delivery. Select a store to inspect dates and download its daily totals.
+2. In **Experiment**, compare the 14.85% order lift with the ₹12.48 fall in variable contribution per assigned customer. The [independent trial check](../review/m4_independent.py) uses the original source data.
+3. **Demand** covers daytime purchasing and the four-week forecast. **Ask the data** uses a fixed list of metrics. **SQL & report** contains each answer with its executable query.
 
 ## Run the dashboard
 
