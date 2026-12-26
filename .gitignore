@@ -1,7 +1,42 @@
-.venv/
+# Local datasets and analysis scratch files
 data/
+raw/
+processed/
+cleaned_orders.*
+orders.csv
+customers.csv
+experiment_assignment.csv
+stores.csv
+riders.csv
+cost_sheet.json
+cost_rider_by_hour.csv
 *.zip
+*.duckdb
+*.duckdb.wal
+tmp/
+*.tmp
+*.log
+
+# Local settings and credentials
 .env
+.env.*
+*.env
+.streamlit/secrets.toml
+.aws/
+credentials*
+*credentials*.json
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+
+# Python environment and caches
+.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ipynb_checkpoints/
+.ruff_cache/
+.mypy_cache/
